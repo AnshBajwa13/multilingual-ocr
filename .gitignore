@@ -1,0 +1,158 @@
+# ==============================================================================
+# Multilingual OCR Project - Comprehensive .gitignore
+# ==============================================================================
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+csio/
+conda-meta/
+
+# IDE and Editor Files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# Logs and Training Output
+logs/
+*.log
+*.out
+*.err
+wandb/
+runs/
+tensorboard_logs/
+
+# Model Files and Checkpoints (Keep only best models)
+checkpoints/*.pth
+!checkpoints/best_*.pth
+*.ckpt
+*.pt
+*.h5
+*.pb
+*.onnx
+*.tflite
+
+# Large Dataset Files (Don't commit large datasets)
+data/datasets/*/images/
+data/datasets/*/train/
+data/datasets/*/val/
+data/datasets/*/test/
+data/datasets/*.zip
+data/datasets/*.tar.gz
+data/datasets/*.7z
+data/raw/
+data/processed/
+*.jpg
+*.jpeg
+*.png
+*.bmp
+*.tiff
+*.webp
+
+# Temporary and Cache Files
+temp/
+tmp/
+cache/
+.cache/
+*.tmp
+*.temp
+
+# OS Generated Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# Package Manager Files
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment Variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Test Coverage
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# Documentation Build
+docs/_build/
+site/
+
+# Specific OCR Project Exclusions
+exports/models/*.onnx
+exports/models/*.tflite
+outputs/predictions/*.txt
+outputs/visualizations/*.png
+benchmarks/results/*.json
+
+# Keep important files
+!requirements.txt
+!README.md
+!TRAINING_GUIDE.md
+!*.py
+!*.yaml
+!*.yml
+!*.json
+!*.md
+!*.txt
+!.gitignore
+!LICENSE
+
+# Allow empty directories with .gitkeep
+!.gitkeep
+
+# Keep ground truth files but not images
+!*_gt.txt
+!vocabulary.txt
+!dataset_info.json
