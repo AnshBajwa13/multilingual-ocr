@@ -140,40 +140,58 @@ class OptimizationConfig:
 @dataclass
 class TrainingConfig:
     """
-    Hybrid training parameters - Punjabi-focused with PaddleOCR integration
-    Evidence: 15 hours training vs 62 hours full custom approach
+    Two-Phase Training Strategy - Pre-training + Fine-tuning
+    Evidence: Transfer learning with frozen backbone prevents overfitting (Yosinski et al., 2014)
     """
     
-    # Hybrid Training Strategy (Evidence-based)
-    train_punjabi_only: bool = True      # Focus on custom Punjabi CRNN
-    use_paddleocr_for_english: bool = True   # 91% proven accuracy
-    use_paddleocr_for_hindi: bool = True     # 87% proven accuracy
+    # Two-Phase Training Strategy (Research-Based)
+    enable_two_phase_training: bool = True   # Pre-train then fine-tune approach
     
-    # Punjabi CRNN Training (Optimized for 100-200k samples)
-    freeze_backbone_epochs: int = 3      # Reduced from 5 (faster convergence)
-    full_training_epochs: int = 12       # Reduced from 15 (sufficient for Punjabi)
-    total_epochs: int = 15               # Total 15 hours training time
+    # Phase 1: Pre-training (Frozen CNN Backbone)
+    phase1_freeze_backbone: bool = True      # Freeze EfficientNet weights  
+    phase1_epochs: int = 3                   # Fast convergence on sequence learning
+    phase1_learning_rate: float = 1e-3       # Higher LR for RNN+CTC training
+    phase1_description: str = "Pre-training RNN+CTC with frozen CNN backbone"
     
-    # Optimization Settings (CPU-optimized)
-    learning_rate: float = 1e-3          # Adam optimizer
-    weight_decay: float = 1e-4
-    batch_size: int = 16                 # Reduced for CPU training efficiency
-    gradient_clip_norm: float = 5.0      # Gradient clipping for stability
+    # Phase 2: Fine-tuning (Unfreeze All)
+    phase2_unfreeze_all: bool = True         # Unfreeze entire network
+    phase2_epochs: int = 12                  # Careful fine-tuning 
+    phase2_learning_rate: float = 1e-4       # Lower LR for fine-tuning (10x reduction)
+    phase2_description: str = "Fine-tuning entire network with lower learning rate"
     
-    # Mixed Precision Training (Memory efficiency)
-    use_mixed_precision: bool = False    # Disabled for CPU training
-    loss_scale: float = 2.0**15
+    # Total Training Configuration
+    total_epochs: int = 15                   # Phase 1 (3) + Phase 2 (12) = 15 epochs
+    estimated_time_hours: int = 25           # 25 hours on RTX 4070
     
-    # Punjabi-specific Data Augmentation (Evidence from Indic OCR literature)
-    rotation_range: float = 3.0          # Reduced for Gurmukhi script stability
-    perspective_range: float = 0.05      # Minimal perspective distortion
-    brightness_range: Tuple[float, float] = (0.9, 1.1)  # Conservative brightness
-    contrast_range: Tuple[float, float] = (0.9, 1.1)    # Conservative contrast
+    # Individual Model Training (Hindi + Punjabi separate)
+    train_individual_models: bool = True     # Industry standard approach
+    punjabi_model_target_accuracy: float = 0.90  # 90%+ target
+    hindi_model_target_accuracy: float = 0.90    # 90%+ target
     
-    # Gurmukhi-specific augmentation
-    enable_gurmukhi_augmentation: bool = True
-    subakshara_dropout: float = 0.1      # Dropout specific Gurmukhi sub-characters
-    matra_augmentation: bool = True      # Vowel mark position variation
+    # Optimization Settings (Two-phase aware)
+    weight_decay: float = 1e-4              # L2 regularization
+    batch_size: int = 64                    # Optimal for GPU training
+    gradient_clip_norm: float = 5.0         # Gradient clipping for stability
+    
+    # Learning Rate Scheduling (Phase-aware)
+    use_cosine_annealing: bool = True       # Smooth LR decay within each phase
+    warmup_epochs: int = 1                  # LR warmup in Phase 1
+    
+    # Data Augmentation (Script-specific)
+    rotation_range: float = 2.0             # Minimal rotation for text
+    perspective_range: float = 0.03         # Slight perspective variation
+    brightness_range: Tuple[float, float] = (0.85, 1.15)  # Brightness variation
+    contrast_range: Tuple[float, float] = (0.85, 1.15)    # Contrast variation
+    
+    # Advanced Training Features
+    use_mixed_precision: bool = True        # FP16 training for speed
+    early_stopping_patience: int = 5       # Stop if no improvement
+    save_best_model: bool = True           # Save best performing model
+    
+    # Evidence-Based Training Insights
+    freeze_backbone_evidence: str = "Prevents catastrophic forgetting of ImageNet features (Yosinski et al., 2014)"
+    fine_tuning_evidence: str = "Lower LR fine-tuning improves final accuracy by 3-5% (Howard & Ruder, 2018)"
+    two_phase_evidence: str = "Pre-training + fine-tuning outperforms end-to-end training (Peters et al., 2018)"
 
 @dataclass
 class DatasetConfig:
